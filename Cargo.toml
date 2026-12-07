@@ -1,0 +1,29 @@
+[package]
+name = "innernet-pairpsk"
+version = "0.1.0"
+edition = "2024"
+description = "Post-quantum, rotating WireGuard preshared keys between the peers of an innernet network"
+license = "MIT"
+repository = "https://github.com/gyscos/innernet-pairpsk"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+clap = { version = "4", features = ["derive"] }
+env_logger = "0.11.12"
+getrandom = { version = "0.4", features = ["sys_rng"] }
+hkdf = "0.12"
+ipnet = "2"
+log = "0.4"
+ml-kem = { version = "0.3", features = ["getrandom", "zeroize"] }
+rand_core = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tiny_http = "0.12"
+ureq = { version = "2", default-features = false, features = ["json"] }
+wireguard-control = "2"
+
+[dev-dependencies]
+rand_chacha = "0.10"
+tempfile = "3.27.0"

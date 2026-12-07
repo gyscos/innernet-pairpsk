@@ -1,0 +1,22 @@
+# The mailbox on the innernet server, for the interface %i (runs unprivileged; server-link
+# rotations go through the sudo rule in contrib/sudoers.d).
+# Settings: /etc/innernet-pairpsk/mailbox-%i.env, e.g.
+#   LISTEN=10.42.0.1:51821
+#   LINK_APPLY_COMMAND=sudo -n /usr/local/bin/innernet-pairpsk link-apply
+#   MAILBOX_ARGS=--backend kernel
+[Unit]
+Description=innernet-pairpsk mailbox for %I
+After=innernet-server@%i.service
+PartOf=innernet-server@%i.service
+
+[Service]
+Type=simple
+User=pairpsk
+EnvironmentFile=/etc/innernet-pairpsk/mailbox-%i.env
+ExecStart=/usr/local/bin/innernet-pairpsk mailbox --listen ${LISTEN} --interface %i --link-apply-command ${LINK_APPLY_COMMAND} $MAILBOX_ARGS
+# Binding fails until the interface has the server's innernet IP.
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,18 @@
+# The agent of a peer, for the innernet interface %i (runs as root).
+# Settings: /etc/innernet-pairpsk/agent-%i.env, e.g.
+#   MAILBOX=10.42.0.1:51821
+#   AGENT_ARGS=--link-rotation-s 3600
+[Unit]
+Description=innernet-pairpsk agent for %I
+After=innernet@%i.service
+PartOf=innernet@%i.service
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/innernet-pairpsk/agent-%i.env
+ExecStart=/usr/local/bin/innernet-pairpsk agent %i --mailbox ${MAILBOX} $AGENT_ARGS
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

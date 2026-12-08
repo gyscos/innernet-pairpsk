@@ -41,8 +41,8 @@ one.
 
 1. The agent gets an offer from the mailbox: a fresh ML-KEM-768 encapsulation key.
 2. It encapsulates a secret to it and derives the next PSK, **chained**: HKDF of the shared secret
-   salted with the link's current PSK, so the new key stays secret if either input does. It adds
-   the new PSK to its candidates (at most three, kept in a 0600 file), then sends the ciphertext
+   salted with the link's current PSK, so an attacker needs both the shared secret and the
+   current PSK to learn the new one. It adds the new PSK to its candidates (at most three, kept in a 0600 file), then sends the ciphertext
    and a confirmation value derived from the new PSK.
 3. The mailbox decapsulates and hands the secret to the `link-apply` helper, which runs as root.
    The helper derives the new PSK from the secret and the link's current PSK on the server's
@@ -132,10 +132,10 @@ Options: `--backend` (any subcommand; passed on to the innernet programs). Mailb
   X25519 live, the exchange is protected only if the server links have PSKs.
 - **Sender identity** relies on the server's host accepting innernet source addresses only from
   the WireGuard interface, the same assumption as innernet's own API.
-- **Server links** are chained, so a new link PSK stays secret if either the current one or
-  ML-KEM does: a passive attacker, even one holding the current PSK, is locked out by the next
-  rotation. An active attacker who holds the current PSK and can break X25519 live can sit in
-  the middle of the exchange and follow every rotation. Stopping that would take long-term
+- **Server links** are chained: to learn a new link PSK, an attacker needs the current one and
+  must also break ML-KEM. So the next rotation locks out a passive attacker, even one who holds
+  the current PSK. An active attacker who holds the current PSK and can break X25519 live can sit
+  in the middle of the exchange and follow every rotation. Stopping that would take long-term
   post-quantum signatures, which this project leaves out.
 - **Privileges:** the network-facing mailbox can run unprivileged; only `link-apply` runs as
   root, with a fixed program to call, the interface and backend fixed by the sudo rule, and a

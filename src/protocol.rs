@@ -65,8 +65,8 @@ pub fn derive_psk(shared_secret: &[u8], initiator: &Key, responder: &Key, id: Ex
     ))
 }
 
-/// The next PSK of a client's link to the server for exchange `id`. Chained: it stays secret if
-/// either `current` (the link's PSK in use) or the exchange's `shared_secret` does.
+/// The next PSK of a client's link to the server for exchange `id`. Chained: learning it takes
+/// both `current` (the link's PSK in use) and the exchange's `shared_secret`.
 pub fn derive_link_psk(
     shared_secret: &[u8],
     current: &Key,

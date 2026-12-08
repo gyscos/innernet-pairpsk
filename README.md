@@ -2,12 +2,14 @@
 
 Post-quantum, rotating WireGuard preshared keys between the peers of an innernet network.
 
-innernet gives each peer's link to the server a preshared key, delivered in the invitation, and
-never touches other PSKs. This companion handles the rest: a **mailbox** next to innernet-server
-relays fresh ML-KEM exchanges between peers over their links to the server, so each pair derives
-and rotates its own WireGuard PSK, the server only ever sees public data, and no direct path
-between peers is needed for the exchange. Each peer's **agent** also rotates its own link to the
-server, through innernet's `set-link-psk` commands on both ends.
+innernet, with the [link-PSK patch][fork], gives each peer's link to the server a preshared key,
+delivered in the invitation, and never touches other PSKs. This companion handles the rest: a
+**mailbox** next to innernet-server relays fresh ML-KEM exchanges between peers over their links to
+the server, so each pair derives and rotates its own WireGuard PSK, the server only ever sees public
+data, and no direct path between peers is needed for the exchange. Each peer's **agent** also
+rotates its own link to the server, through innernet's `set-link-psk` commands on both ends.
+
+[fork]: https://github.com/gyscos/innernet/tree/psk-link
 
 ## How it works
 
@@ -58,6 +60,16 @@ even if the server applies it late. A handshake after the agent last changed the
 the PSK on it. Once the agent has seen the link dead for 30 s (190 s without a handshake, or the
 server peer without a PSK), it tries the other candidates, 30 s each, then rests on the most
 likely one; the rests double, up to 15 minutes, so a plain outage only costs a few config writes.
+
+## Requirements
+
+- innernet with the link-PSK patch ([gyscos/innernet, branch `psk-link`][fork]) on the server
+  and on every peer that runs an agent. It adds the link PSKs and `set-link-psk` on both ends (a
+  key on stdin, changed in place); the agent's link rotation and the mailbox's `link-apply` rely
+  on it.
+- Pair keys alone also work with upstream innernet, which never changes the PSKs of existing
+  peers: run the agents with `--link-rotation-s 0` and the mailbox without `--interface`.
+- Linux with kernel WireGuard (other backends through `--backend`, untested).
 
 ## Usage
 
@@ -137,10 +149,7 @@ Options: `--backend` (any subcommand; passed on to the innernet programs). Mailb
   drops after its TTL.
 - The mailbox handles each request on its own thread, at most 4 at once per peer; the helper
   runs one rotation at a time.
-- Pair keys need the link-PSK build of innernet or upstream innernet (neither changes the PSKs
-  of existing peers); link rotation needs the link-PSK build, a patch to innernet that isn't
-  upstream (`set-link-psk` taking a key on stdin and a peer IP, changing it in place). IPv6
-  networks are untested.
+- IPv6 networks are untested.
 - While the server is unreachable, each pass over the candidates rewrites the client config a
   few times (fewer as the rests grow).
 - A link changed by hand on one end only, e.g. `innernet-server set-link-psk`, isn't fixed by
@@ -156,8 +165,9 @@ Options: `--backend` (any subcommand; passed on to the innernet programs). Mailb
   (confirmation, late server applies, passes and rests on a dead link, missing PSKs, restarts
   mid-rotation), the state file.
 - `tests/e2e/run.sh`: three containers with kernel WireGuard, configured by hand.
-- `tests/innernet/run.sh`: a real innernet server and two peers (the `innernet` docker image of
-  the link-PSK build), with innernet fetching every second: pair keys as above, plus link
-  rotation (both ends and the client config agree, a server restart keeps the rotated keys, a
-  client left with a wrong link key or none recovers), `rotate` (link, pairs from either side,
-  everything, failures), and a rotation refused while the ends disagree.
+- `tests/innernet/run.sh`: a real innernet server and two peers (the `innernet` docker image of the
+  link-PSK patch, from its `docker-tests/build-docker-images.sh`), with innernet fetching every
+  second: pair keys as above, plus link rotation (both ends and the client config agree, a server
+  restart keeps the rotated keys, a client left with a wrong link key or none recovers), `rotate`
+  (link, pairs from either side, everything, failures), and a rotation refused while the ends
+  disagree.

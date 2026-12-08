@@ -41,9 +41,9 @@ one.
 
 1. The agent gets an offer from the mailbox: a fresh ML-KEM-768 encapsulation key.
 2. It encapsulates a secret to it and derives the next PSK, **chained**: HKDF of the shared secret
-   salted with the link's current PSK, so an attacker needs both the shared secret and the
-   current PSK to learn the new one. It adds the new PSK to its candidates (at most three, kept in a 0600 file), then sends the ciphertext
-   and a confirmation value derived from the new PSK.
+   salted with the link's current PSK, so an attacker needs both the shared secret and the current
+   PSK to learn the new one. It adds the new PSK to its candidates (at most three, kept in a 0600
+   file), then sends the ciphertext and a confirmation value derived from the new PSK.
 3. The mailbox decapsulates and hands the secret to the `link-apply` helper, which runs as root.
    The helper derives the new PSK from the secret and the link's current PSK on the server's
    interface, and checks the confirmation: a match means that both ends chained from the same

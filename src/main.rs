@@ -116,11 +116,12 @@ enum Command {
     },
 
     /// Ask the running agent to rotate now, through the usual exchanges: the server link and
-    /// every pair, or only those given. Waits for each and exits 0 if all rotated.
+    /// every pair, or only those given. Waits for each and exits 0 if every target rotated.
     ///
-    /// The link counts as rotated once both ends have the new PSK; a pair, once this end has it
-    /// (the other end sets it at its next poll if this end is the initiator). The current
-    /// session carries on with the old PSK until the next handshake, within about 2 minutes.
+    /// The link counts as rotated once both ends have the new PSK. A pair counts as rotated once
+    /// this end has it: if this end is the initiator, the other end already has it too;
+    /// otherwise the other end sets it at its next poll. The current session carries on with the
+    /// old PSK until the next handshake, within about 2 minutes.
     Rotate {
         interface: InterfaceName,
 

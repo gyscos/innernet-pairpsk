@@ -60,9 +60,10 @@ pub struct Request {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Outcome {
-    /// Link: both ends have a new PSK. Pair: this end set a new PSK; the other end has it too if
-    /// it is the initiator, else it sets it at its next poll. Either way, the current session
-    /// carries on with the old PSK until the next handshake, within about 2 minutes.
+    /// Link: both ends have a new PSK. Pair: this end set a new PSK; if this end is the
+    /// initiator, the other end already has it too, otherwise it sets it at its next poll. Either
+    /// way, the current session carries on with the old PSK until the next handshake, within
+    /// about 2 minutes.
     Rotated,
     Failed(String),
 }
